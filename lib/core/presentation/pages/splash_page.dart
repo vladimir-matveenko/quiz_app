@@ -15,6 +15,7 @@ class SplashPage extends StatefulWidget {
 class _SplashPageState extends State<SplashPage> {
   late AuthCubit cubit;
   bool _imagesReady = false;
+  bool _precacheStarted = false;
 
   Future<void> _initializeSplash() async {
     try {
@@ -35,11 +36,18 @@ class _SplashPageState extends State<SplashPage> {
     super.initState();
     cubit = context.read<AuthCubit>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeSplash();
       Future.delayed(const Duration(seconds: 1), () {
         cubit.checkAuth();
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precacheStarted) return;
+    _precacheStarted = true;
+    _initializeSplash();
   }
 
   @override
